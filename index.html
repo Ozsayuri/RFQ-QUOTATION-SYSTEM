@@ -125,15 +125,8 @@
 
         [contenteditable="true"]:focus { background: #fffde7; outline: none; }
 
-        .price-container {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            justify-content: flex-end;
-        }
-
         @media print {
-            .controls-area, .btn-delete, .btn-upload-small, input[type="radio"] { display: none !important; }
+            .controls-area, .btn-delete, .btn-upload-small { display: none !important; }
             .quotation-card { border: none; box-shadow: none; width: 100%; margin: 0; padding: 0; }
             body { background-color: #fff; padding: 0; }
         }
@@ -193,11 +186,10 @@
         <thead>
             <tr>
                 <th width="8%">ITEM</th>
-                <th width="37%">DESCRIPTION</th>
+                <th width="48%">DESCRIPTION</th>
                 <th width="8%">QTY</th>
-                <th width="15%">CASH PRICE</th>
-                <th width="15%">REGULAR PRICE</th>
-                <th width="17%">TOTAL</th>
+                <th width="18%">SRP PRICE</th>
+                <th width="18%">TOTAL</th>
             </tr>
         </thead>
         <tbody id="tableBody"></tbody>
@@ -206,8 +198,8 @@
     <div class="footer-wrapper">
         <div class="grand-total-row">GRAND TOTAL: ₱ <span id="grandTotal">0.00</span></div>
         <div class="terms-area" contenteditable="true">
-            - Quotation valid within 03 days only.<br>
-            - 30 Days Delivery upon receipt of P.O<br>
+- Quotation valid within 03 days only.<br>
+- 30 Days Delivery upon receipt of P.O<br>
             
         </div>
         <div class="signature-container">
@@ -246,16 +238,7 @@
             </td>
             <td contenteditable="true" style="text-align: center;" class="item-qty" oninput="calculateRowTotal(this.closest('tr'))">1</td>
             <td style="text-align: right;">
-                <div class="price-container">
-                    <input type="radio" name="price-choice-${itemCount}" value="cash" checked onclick="calculateRowTotal(this.closest('tr'))">
-                    <span contenteditable="true" class="cash-price" oninput="calculateRowTotal(this.closest('tr'))">0.00</span>
-                </div>
-            </td>
-            <td style="text-align: right;">
-                <div class="price-container">
-                    <input type="radio" name="price-choice-${itemCount}" value="regular" onclick="calculateRowTotal(this.closest('tr'))">
-                    <span contenteditable="true" class="regular-price" oninput="calculateRowTotal(this.closest('tr'))">0.00</span>
-                </div>
+                <span contenteditable="true" class="regular-price" oninput="calculateRowTotal(this.closest('tr'))">0.00</span>
             </td>
             <td style="text-align: right; font-weight: bold;">
                 ₱ <span class="item-total">0.00</span>
@@ -293,16 +276,8 @@
         const qtyElement = row.querySelector('.item-qty');
         const qty = parseFloat(qtyElement.innerText) || 0;
         
-        const isCashSelected = row.querySelector('input[value="cash"]').checked;
-        
-        let activePrice = 0;
-        if (isCashSelected) {
-            const cashText = row.querySelector('.cash-price').innerText.replace(/,/g, '');
-            activePrice = parseFloat(cashText) || 0;
-        } else {
-            const regularText = row.querySelector('.regular-price').innerText.replace(/,/g, '');
-            activePrice = parseFloat(regularText) || 0;
-        }
+        const regularText = row.querySelector('.regular-price').innerText.replace(/,/g, '');
+        const activePrice = parseFloat(regularText) || 0;
 
         const rowTotal = qty * activePrice;
         row.querySelector('.item-total').innerText = rowTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
